@@ -1,0 +1,1440 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pengz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Layout: full-screen app shell. Map view fills the screen with floating controls and a bottom sheet; Reviews, Community and Add are scrolling pages. A floating plum dock holds the four icons. */
+:root{
+  --bg:#FBF6EC; --surface:#FFFFFF; --sheet:#FFF9E8; --bubble:#FFEDB5;
+  --ink:#3B1B34; --muted:#7A6272; --line:#E8DDCB; --line-strong:#D3C4AC;
+  --accent:#F06A50; --accent-ink:#2E1029;
+  --dock:#44193A; --dock-ink:#FFEFD9;
+  --sea:#DDEBEF; --land:#FFFBF0; --coast:#D3C6AA; --green:#DCE8C8; --grid:#CBDDE3; --water-ink:#6B93A2; --road:#EFE3C6;
+  --tag-bg:#FFF3D1; --tag-line:#E3C072; --tag-ink:#3B1B34; --pin-ink:#3B1B34;
+  --p-kosong:#7FCDAA; --p-siewdai:#90B9EE; --p-regular:#F4CA5E; --p-gadai:#F28E84;
+  --star:#E39B16; --danger:#B3261E; --shadow:0 10px 28px rgba(59,27,52,.18); --doodle:#E8B9A5; --doodle2:#AECEBA;
+  --f-display:'Bricolage Grotesque','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --f-body:'DM Sans','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1D1320; --surface:#2A1C2D; --sheet:#2F2133; --bubble:#4A3B2E;
+    --ink:#F9EBDA; --muted:#BBA5B4; --line:#3E2D42; --line-strong:#58445C;
+    --accent:#FF8A6B; --accent-ink:#2A0F1E;
+    --dock:#3C2742; --dock-ink:#FFEFD9;
+    --sea:#1A2B36; --land:#2D2331; --coast:#4F3E57; --green:#2B3A2E; --grid:#22394A; --water-ink:#7BA3B3; --road:#3A2E3E;
+    --tag-bg:#4A3A2C; --tag-line:#8A6A3A; --tag-ink:#FFEFD9;
+    --star:#F2B840; --danger:#FF8A80; --shadow:0 10px 28px rgba(0,0,0,.45); --doodle:#5B4262; --doodle2:#3F5C4F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1D1320; --surface:#2A1C2D; --sheet:#2F2133; --bubble:#4A3B2E;
+  --ink:#F9EBDA; --muted:#BBA5B4; --line:#3E2D42; --line-strong:#58445C;
+  --accent:#FF8A6B; --accent-ink:#2A0F1E;
+  --dock:#3C2742; --dock-ink:#FFEFD9;
+  --sea:#1A2B36; --land:#2D2331; --coast:#4F3E57; --green:#2B3A2E; --grid:#22394A; --water-ink:#7BA3B3; --road:#3A2E3E;
+  --tag-bg:#4A3A2C; --tag-line:#8A6A3A; --tag-ink:#FFEFD9;
+  --star:#F2B840; --danger:#FF8A80; --shadow:0 10px 28px rgba(0,0,0,.45); --doodle:#5B4262; --doodle2:#3F5C4F; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;padding:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.shell{position:relative;height:100%;overflow:hidden;background:var(--bg)}
+.view{position:absolute;inset:0}
+.scroll{overflow-y:auto;overscroll-behavior:contain}
+.page{
+  max-width:760px;margin-inline:auto;padding-block:26px 150px;position:relative;z-index:1;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.page-head h2{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.page-head .sub{color:var(--muted);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 8px 26px rgba(59,27,52,.06)}
+.pad{padding:24px}
+.sub{color:var(--muted);font-size:13px}
+
+.banner{
+  background:var(--surface);border:1px solid var(--line-strong);border-left:4px solid var(--accent);
+  border-radius:12px;padding:9px 13px;margin-bottom:14px;font-size:13.5px;
+}
+.banner.floating{position:absolute;z-index:6;top:96px;left:max(12px, env(safe-area-inset-left, 0px));right:72px;margin:0;box-shadow:var(--shadow)}
+
+/* ---------- map ---------- */
+.atlas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.atlas.pick{cursor:crosshair}
+.atlas .sea{fill:var(--sea)}
+.atlas .grid line{stroke:var(--grid);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.55}
+.atlas .land{fill:var(--land);stroke:var(--coast);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.atlas .green{fill:var(--green)}
+.atlas .road{fill:none;stroke:var(--road);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.atlas .water{fill:var(--water-ink);font:italic 500 9px var(--f-body);letter-spacing:.08em}
+.atlas .reserve{fill:var(--muted);font:500 7px var(--f-body);letter-spacing:.06em;opacity:.75}
+.atlas .lab{fill:var(--muted);stroke:var(--land);paint-order:stroke;font-family:var(--f-body);font-weight:500}
+.atlas .labdot{fill:var(--muted);opacity:.6}
+.pin{cursor:pointer;outline:none}
+.pin .db{stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 1px 1.5px rgba(59,27,52,.35))}
+.pin .db.s-kosong{fill:var(--p-kosong)} .pin .db.s-siewdai{fill:var(--p-siewdai)}
+.pin .db.s-regular{fill:var(--p-regular)} .pin .db.s-gadai{fill:var(--p-gadai)}
+.pin .ring{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pin .num{font:700 10px var(--f-body);fill:var(--pin-ink);pointer-events:none}
+.pin .tagbox{fill:var(--tag-bg);stroke:var(--tag-line);stroke-width:1.2;filter:drop-shadow(0 1px 1px rgba(59,27,52,.2))}
+.pin .tagtx{font:700 9.5px var(--f-body);fill:var(--tag-ink);letter-spacing:.04em;pointer-events:none}
+.pin:focus-visible .db{stroke:var(--ink)}
+.draftpin .db{fill:var(--accent);stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 1px 1.5px rgba(59,27,52,.35))}
+.draftpin .ring{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:3 3}
+
+.float{position:absolute;z-index:5}
+.brandpill{
+  top:12px;left:max(12px, env(safe-area-inset-left, 0px));display:flex;align-items:center;gap:8px;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 18px;box-shadow:var(--shadow);max-width:calc(100% - 80px);
+}
+.brandpill h1{font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brandpill .sub{font-size:11.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrls{top:12px;right:max(12px, env(safe-area-inset-right, 0px));display:grid;gap:8px;justify-items:center}
+.fab{
+  position:relative;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);padding:0;font-size:20px;font-weight:700;line-height:1;
+}
+.fab.sm{width:38px;height:38px;font-size:19px}
+.fab svg,.act svg,.dock svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab svg{width:21px;height:21px}
+.fab .fdot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
+.scalebar{
+  top:60px;left:max(14px, env(safe-area-inset-left, 0px));display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink);
+  background:color-mix(in srgb,var(--surface) 80%,transparent);padding:3px 8px;border-radius:7px;
+}
+.scalebar i{display:block;height:6px;width:63px;border:2px solid var(--ink);border-top:0}
+.sheet-open .tip{display:none}
+.tip{
+  position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:84px;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:7px 16px;font-size:13px;box-shadow:var(--shadow);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;
+}
+
+/* bottom sheet */
+.sheet{
+  position:absolute;z-index:20;left:max(12px, env(safe-area-inset-left, 0px));right:max(12px, env(safe-area-inset-right, 0px));bottom:84px;
+  max-height:min(52%,380px);overflow:auto;background:var(--sheet);border:1px solid var(--line);border-radius:24px;
+  padding:16px 18px 16px;box-shadow:var(--shadow);
+}
+@media (min-width:700px){.sheet{left:50%;right:auto;width:min(520px,calc(100% - 24px));transform:translateX(-50%)}}
+.grab{width:38px;height:4px;border-radius:4px;background:var(--line-strong);margin:-6px auto 10px}
+.sheet .x{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:var(--line);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.sheet .x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.sh-top{display:flex;align-items:center;gap:10px;padding-right:36px}
+.sdot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line-strong)}
+.s-kosong.sdot{background:var(--p-kosong)} .s-siewdai.sdot{background:var(--p-siewdai)}
+.s-regular.sdot{background:var(--p-regular)} .s-gadai.sdot{background:var(--p-gadai)}
+.s-cafe.sdot{background:var(--p-siewdai)} .s-kopitiam.sdot{background:var(--p-regular)} .s-coffeeshop.sdot{background:var(--p-gadai)} .s-home.sdot{background:var(--p-kosong)}
+.pin .db.s-cafe{fill:var(--p-siewdai)} .pin .db.s-kopitiam{fill:var(--p-regular)} .pin .db.s-coffeeshop{fill:var(--p-gadai)} .pin .db.s-home{fill:var(--p-kosong)}
+.sh-title{font-size:25px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.sh-sub{color:var(--muted);font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface)}
+.stars{letter-spacing:1px;white-space:nowrap}
+.stars .on{color:var(--star)} .stars .off{color:var(--line-strong)}
+.bubble-row{display:flex;gap:10px;align-items:flex-end;margin-top:14px}
+.avatar{width:36px;height:36px;border-radius:50%;flex:none;background:var(--line);object-fit:cover}
+.bubble{background:var(--bubble);border-radius:16px 16px 16px 4px;padding:9px 14px;min-width:0;box-shadow:0 2px 6px rgba(59,27,52,.12)}
+.bubble .bq{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.bubble .bwho{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:2px 0;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline}
+.linkbtn.armed{color:var(--danger);font-weight:700}
+.sheet .linkbtn{margin-top:10px;display:block}
+.sheet .empty a{color:var(--accent);font-weight:700}
+
+/* filter panel */
+.panel{
+  position:absolute;z-index:30;top:66px;right:max(12px, env(safe-area-inset-right, 0px));width:min(320px,calc(100% - 24px));max-height:calc(100% - 150px);overflow:auto;
+  background:var(--surface);border:1px solid var(--line-strong);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);
+}
+.panel .ph2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.panel h3{font-size:17px}
+.panel .lbl{font-weight:700;font-size:12px;margin:12px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);cursor:pointer;font-size:13px}
+.fchip .sdot{width:11px;height:11px;border-width:0;box-shadow:none}
+.fchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden}
+.seg button{flex:1;background:var(--surface);border:0;padding:7px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line-strong)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+
+/* dock */
+.dock{
+  position:absolute;z-index:25;left:50%;transform:translateX(-50%);bottom:14px;display:flex;align-items:center;gap:4px;padding:6px;
+  border-radius:999px;background:var(--dock);box-shadow:var(--shadow);max-width:calc(100% - 24px);
+}
+.dock a{
+  display:flex;align-items:center;justify-content:center;gap:8px;height:46px;min-width:46px;padding:0 13px;border-radius:999px;
+  color:var(--dock-ink);text-decoration:none;font-weight:700;font-size:14px;
+}
+.dock a span{display:none}
+.dock a[aria-current="page"]{background:rgba(255,239,217,.17)}
+.dock a[aria-current="page"] span{display:inline}
+.dock svg{width:22px;height:22px;flex:none}
+.dock a.plus{background:var(--accent);color:var(--accent-ink);padding:0;width:46px;margin-left:4px}
+.dock a.plus[aria-current="page"]{box-shadow:0 0 0 3px var(--dock),0 0 0 5px var(--accent)}
+
+/* list */
+.rev-list{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.rev-btn{
+  display:grid;gap:6px;width:100%;text-align:left;padding:20px 22px;border-radius:24px;border:1px solid var(--line);
+  background:var(--surface);cursor:pointer;box-shadow:0 8px 26px rgba(59,27,52,.06);
+}
+.rev-btn:hover{border-color:var(--line-strong)}
+.rev-btn .l1{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.rev-btn .t{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.rev-btn .l2{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.rev-btn .l3{color:var(--muted);font-size:12px}
+.placeholder{color:var(--muted);padding:18px;border:1px dashed var(--line-strong);border-radius:16px;font-size:14px;background:var(--surface)}
+.placeholder a{color:var(--accent);font-weight:700}
+.sel-label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sel-label select{padding:6px 10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface)}
+.head-tools{display:flex;gap:10px;align-items:center}
+.head-tools .fab{box-shadow:none;width:40px;height:40px}
+
+/* forms */
+.add-grid{display:grid;gap:16px}
+.field{display:grid;gap:6px;margin-bottom:14px;min-width:0}
+.field label,.field .lbl{font-weight:700;font-size:13px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+input[type="text"],input[type="number"],select,textarea{
+  width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface);min-width:0;
+}
+textarea{resize:vertical}
+.rating{display:flex;align-items:center;gap:2px}
+.rating button{font-size:32px;line-height:1;color:var(--line-strong);background:none;border:0;padding:2px 3px;cursor:pointer}
+.rating button.on{color:var(--star)}
+.rating output{margin-left:10px;color:var(--muted);font-size:13px}
+.hint{color:var(--muted);font-size:13px;margin:-4px 0 10px}
+.map-box{position:relative;border:1px solid var(--line-strong);border-radius:18px;overflow:hidden;height:clamp(260px,44vh,420px);background:var(--sea)}
+.map-box .zoomcol{position:absolute;top:10px;right:10px;display:grid;gap:6px}
+.pick-out{margin-top:10px;font-size:13px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;justify-content:flex-end;margin-top:16px}
+.err{color:var(--danger);font-size:14px;flex:1 1 220px;min-height:1px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:14px;padding:12px 22px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.photo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.preview{display:flex;align-items:center;gap:10px}
+.preview img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid var(--line-strong)}
+
+/* community */
+.posts{display:grid;gap:24px;margin-top:6px}
+.post{padding:24px 26px}
+.post .ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.post .ph .avatar{width:32px;height:32px}
+.post .ph .meta{display:grid;line-height:1.25;min-width:0}
+.post .ph .nm{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.post .ph .tm{font-size:12px;color:var(--muted)}
+.post h3{font-size:20px;overflow-wrap:anywhere}
+.post .drink{display:inline-block;margin-top:8px}
+.post .pb{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pimg{display:block;width:100%;max-height:380px;object-fit:cover;border-radius:14px;margin-top:12px;background:var(--line)}
+.imgfail{margin-top:12px;padding:20px;border-radius:14px;background:var(--line);color:var(--muted);font-size:13px;text-align:center}
+.post .pf{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.act{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line-strong);
+  background:var(--surface);cursor:pointer;font-size:14px;
+}
+.act svg{width:18px;height:18px}
+.act[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);font-weight:700}
+.act[aria-pressed="true"] svg.heart{fill:currentColor}
+.act:disabled{opacity:.55;cursor:not-allowed}
+.comments{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.cm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.cm .avatar{width:28px;height:28px}
+.cm .cb{font-size:14px;overflow-wrap:anywhere}
+.cm .cb b{font-weight:700;margin-right:6px}
+.cm .cb time{color:var(--muted);font-size:12px}
+.cm .cb p{white-space:pre-wrap}
+.cform{display:flex;gap:8px}
+.cform input{flex:1;min-width:0}
+.cform .btn{padding:9px 16px}
+.ctools{display:flex;gap:14px;margin-top:2px}
+.ctools .linkbtn{font-size:12.5px}
+.replies{margin-left:14px;padding-left:16px;border-left:2px solid var(--line);display:grid;gap:12px}
+.reply-chip{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bubble);border-radius:12px;padding:6px 12px;font-size:13px}
+.view.scroll{background:radial-gradient(620px 420px at 100% 0%, color-mix(in srgb,var(--bubble) 65%,transparent), transparent 70%), radial-gradient(560px 460px at 0% 60%, color-mix(in srgb,var(--green) 45%,transparent), transparent 70%), var(--bg)}
+.doodles{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.8}
+[hidden]{display:none!important}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.page{line-height:1.6}
+.hello{display:flex;align-items:center;gap:18px;margin:4px 0 30px;flex-wrap:wrap}
+.hello-art{width:70px;height:70px;flex:none}
+.hello h2{font-size:32px;font-weight:700;letter-spacing:-.01em}
+.hello .grow{flex:1;min-width:140px}
+.filters-inline{padding:22px 24px;margin-bottom:28px;display:grid;gap:16px}
+.fi-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fi-head h3{font-size:18px}
+.fbody{display:grid;gap:18px}
+.panel .fbody{gap:12px}
+.fgroup .lbl{font-weight:700;font-size:12px;margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.tags:empty{display:none}
+.pb.ask{font-size:17px;margin-top:2px;line-height:1.6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.toast{
+  position:absolute;z-index:40;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);
+  padding:10px 16px;border-radius:12px;font-size:14px;max-width:min(92vw,420px);
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="shell" id="shell">
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="doodle" width="360" height="360" patternUnits="userSpaceOnUse">
+        <g style="fill:none;stroke:var(--doodle);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round">
+          <g transform="translate(34 34) rotate(-8)"><path d="M0 14h38l-4 36a5 5 0 0 1-5 4H9a5 5 0 0 1-5-4z"/><path d="M-3 14h44"/><path d="M27 14l8-22"/><rect x="10" y="26" width="9" height="9" rx="2" transform="rotate(12 14 30)"/><rect x="21" y="34" width="8" height="8" rx="2" transform="rotate(-10 25 38)"/></g>
+          <g style="stroke:var(--doodle2)"><path transform="translate(196 34)" d="M14 26C0 16 2 2 10 3c3 .4 4 3 4 3s1-2.600 4-3c8-1 10 13-4 23z"/></g>
+          <path transform="translate(312 64)" d="M0 -13C1 -4 4 -1 13 0C4 1 1 4 0 13C-1 4 -4 1 -13 0C-4 -1 -1 -4 0 -13Z"/>
+          <g transform="translate(68 188)"><circle cx="16" cy="16" r="16"/><path d="M10 12v2.500M22 12v2.500M9 20q7 7 14 0"/></g>
+          <g style="stroke:var(--doodle2)" transform="translate(226 168) rotate(25)"><path d="M0 30C0 10 12 0 30 0C30 20 20 32 0 30z"/><path d="M2 28C12 20 20 12 28 3"/></g>
+          <circle cx="150" cy="300" r="6.500"/><circle cx="168" cy="314" r="4"/><circle cx="142" cy="322" r="3.500"/>
+          <g transform="translate(296 236)"><path d="M12 34C4 22 0 17 0 12a12 12 0 0 1 24 0c0 5-4 10-12 22z"/><circle cx="12" cy="12" r="4"/></g>
+          <path d="M18 336q10-12 20 0t20 0t20 0"/>
+          <path d="M190 128v12M184 134h12"/>
+          <path d="M110 110l4 4M120 104l-4 4"/>
+          <g style="stroke:var(--doodle2)"><circle cx="330" cy="150" r="5"/><circle cx="26" cy="262" r="4"/></g>
+        </g>
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- MAP -->
+  <section class="view" id="view-map" data-view="map">
+    <svg id="map-main" class="atlas" role="group" aria-label="Map of Singapore with a pin for each review"></svg>
+
+    <div class="float brandpill">
+      <div style="min-width:0">
+        <h1>Pengz</h1>
+        <p class="sub" id="sub">Singapore</p>
+      </div>
+    </div>
+
+    <div class="float ctrls">
+      <button type="button" class="fab js-filter" aria-label="Filters" aria-expanded="false" aria-controls="filters">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+        <i class="fdot" hidden></i>
+      </button>
+      <button type="button" class="fab sm" id="z-in" aria-label="Zoom in">+</button>
+      <button type="button" class="fab sm" id="z-out" aria-label="Zoom out">&minus;</button>
+      <button type="button" class="fab sm" id="z-fit" aria-label="Show all of Singapore">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+      </button>
+    </div>
+
+    <div class="float scalebar" aria-hidden="true"><i id="sb-bar"></i><span>5 km</span></div>
+    <div class="banner floating js-banner" role="status" hidden></div>
+    <p class="tip" id="tip" hidden></p>
+    <div class="sheet" id="sheet" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- REVIEWS LIST -->
+  <section class="view scroll" id="view-reviews" data-view="reviews" hidden>
+    <svg class="doodles" aria-hidden="true"><rect width="100%" height="100%" fill="url(#doodle)"/></svg>
+    <div class="page">
+      <header class="hello">
+        <svg class="hello-art" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="34" r="27" fill="var(--bubble)"/>
+          <path d="M20 26h24l-3 22a3 3 0 0 1-3 2.6H26a3 3 0 0 1-3-2.6z" fill="var(--accent)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M18 26h28" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M38 26l5-14" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M32 30.5l2.2 4.4 4.8.7-3.5 3.400.8 4.800-4.300-2.300-4.300 2.300.8-4.800-3.500-3.400 4.800-.7z" fill="var(--star)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        <div class="grow"><h2>Shiok or Not?</h2><p class="sub">Honest ratings from fellow sippers.</p><p class="sub" id="rev-count"></p></div>
+        <label class="sel-label">Sort
+          <select id="sort-rev"><option value="new">Newest</option><option value="top">Top rated</option></select>
+        </label>
+      </header>
+      <div class="banner js-banner" role="status" hidden></div>
+      <section class="card filters-inline" aria-label="Filter reviews">
+        <div class="fi-head"><h3>Browse by</h3><button type="button" class="linkbtn js-reset" hidden>Reset</button></div>
+        <div id="rev-filters" class="fbody"></div>
+      </section>
+      <ul id="review-list" class="rev-list"></ul>
+    </div>
+  </section>
+
+  <!-- COMMUNITY -->
+  <section class="view scroll" id="view-community" data-view="community" hidden>
+    <svg class="doodles" aria-hidden="true"><rect width="100%" height="100%" fill="url(#doodle)"/></svg>
+    <div class="page">
+      <header class="hello">
+        <svg class="hello-art" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="34" r="27" fill="var(--bubble)"/>
+          <path d="M15 28h9l17-10v28L24 36h-9a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z" fill="var(--accent)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M24 36l3 11h5l-2.500-10" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M46 26a9 9 0 0 1 0 12M50.500 21a15 15 0 0 1 0 22" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <div class="grow"><h2>Lepak Corner</h2><p class="sub">Got questions? Got tips? Chiong in.</p></div>
+      </header>
+      <div class="banner js-banner" role="status" hidden></div>
+      <form id="post-form" class="card pad" novalidate>
+        <div class="field">
+          <label for="p-body">What’s the tea?</label>
+          <textarea id="p-body" rows="4" maxlength="1000" placeholder="Where got the best lemon tea near Tampines? Ask away..."></textarea>
+        </div>
+        <div class="field" id="photo-field" hidden>
+          <span class="lbl">Have a pic?</span>
+          <div class="photo-row">
+            <input type="file" id="p-file" accept="image/*" hidden>
+            <button type="button" class="act" id="p-photo-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Drop it!</span>
+            </button>
+            <div class="preview" id="p-preview" hidden>
+              <img id="p-prev-img" alt="Selected photo preview">
+              <button type="button" class="linkbtn" id="p-remove">Remove</button>
+            </div>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:4px">
+          <p class="err" id="post-err" role="alert"></p>
+          <button class="btn" type="submit" id="p-submit">Post</button>
+        </div>
+      </form>
+
+      <div class="page-head" style="margin:40px 0 18px">
+        <h3 style="font-size:19px">Latest questions</h3>
+        <div class="seg" role="group" aria-label="Sort questions" id="post-sort">
+          <button type="button" data-sort="new" aria-pressed="true">Newest</button>
+          <button type="button" data-sort="likes" aria-pressed="false">Most liked</button>
+        </div>
+      </div>
+      <div id="post-list" class="posts"></div>
+    </div>
+  </section>
+
+  <!-- ADD REVIEW -->
+  <section class="view scroll" id="view-add" data-view="add" hidden>
+    <div class="page">
+      <div class="page-head"><div><h2>What’s the tea? 🍵</h2><p class="sub">Drop a pin where you had it</p></div></div>
+      <div class="banner js-banner" role="status" hidden></div>
+      <form id="rev-form" novalidate>
+        <div class="add-grid">
+          <div class="card pad">
+            <div class="field">
+              <label for="f-drink">Drink Identifier</label>
+              <input type="text" id="f-drink" maxlength="60" autocomplete="off" placeholder="Lemon tea, teh peng, peach oolong">
+            </div>
+            <div class="field">
+              <label for="f-place">Drink Locator</label>
+              <input type="text" id="f-place" maxlength="80" autocomplete="off" placeholder="Stall, cafe or kopitiam name">
+            </div>
+            <div class="field">
+              <span class="lbl" id="rt-lbl">Rating</span>
+              <div class="rating" id="rt" role="group" aria-labelledby="rt-lbl"></div>
+            </div>
+            <div class="field">
+              <label for="f-price">Price (S$)</label>
+              <input type="number" id="f-price" inputmode="decimal" min="0" max="99" step="0.1" placeholder="2.80">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="f-venue">Type of place</label>
+                <select id="f-venue">
+                  <option value="">Choose one</option>
+                  <option value="cafe">Cafe</option>
+                  <option value="kopitiam">Kopitiam</option>
+                  <option value="coffeeshop">Coffee shop</option>
+                  <option value="home">Home-based</option>
+                </select>
+              </div>
+              <div class="field">
+                <span class="lbl" id="ac-lbl">Air-con</span>
+                <div class="seg" id="f-ac" role="group" aria-labelledby="ac-lbl">
+                  <button type="button" data-ac="ac" aria-pressed="false">Air-con</button>
+                  <button type="button" data-ac="nonac" aria-pressed="false">Non air-con</button>
+                </div>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label for="f-notes">Notes</label>
+              <textarea id="f-notes" rows="4" maxlength="500" placeholder="Brew strength, ice, anything worth knowing. Would you queue for it?"></textarea>
+            </div>
+          </div>
+          <div class="card pad">
+            <div class="field">
+              <label for="f-area">Area</label>
+              <select id="f-area"><option value="">Choose an area</option></select>
+            </div>
+            <p class="hint">Or tap the map to place the pin exactly.</p>
+            <div class="map-box">
+              <svg id="map-pick" class="atlas pick" role="group" aria-label="Tap to place the review pin"></svg>
+              <div class="zoomcol">
+                <button type="button" class="fab sm" id="pz-in" aria-label="Zoom in">+</button>
+                <button type="button" class="fab sm" id="pz-out" aria-label="Zoom out">&minus;</button>
+              </div>
+            </div>
+            <p class="pick-out" id="pick-out" aria-live="polite">No location chosen yet.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <p class="err" id="form-err" role="alert"></p>
+          <button class="btn" type="submit" id="f-submit">Post review</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- filters -->
+  <div class="panel" id="filters" role="dialog" aria-label="Filters" hidden>
+    <div class="ph2"><h3>Filters</h3><button type="button" class="linkbtn js-reset" hidden>Reset</button></div>
+    <div id="flt-body" class="fbody"></div>
+  </div>
+
+  <!-- dock -->
+  <nav class="dock" aria-label="Sections">
+    <a href="#map" data-tab="map" aria-label="Map">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v14L9 18l6 2.5 6-2.5v-14L15 6.5z"/><path d="M9 4v14M15 6.5v14"/></svg><span>Map</span>
+    </a>
+    <a href="#reviews" data-tab="reviews" aria-label="Reviews">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1.5 11a2 2 0 0 1-2 1.7h-5a2 2 0 0 1-2-1.7z"/><path d="M5 8h14M14.5 8 16 3.5"/><path d="M12 11.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></svg><span>Reviews</span>
+    </a>
+    <a href="#community" data-tab="community" aria-label="Community">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h3l8 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6M20.5 6.5a8 8 0 0 1 0 11"/></svg><span>Community</span>
+    </a>
+    <a href="#add" data-tab="add" class="plus" aria-label="Add a review">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M12 5v14M5 12h14"/></svg>
+    </a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const NS = 'http://www.w3.org/2000/svg';
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()){
+    if (c == null || c === false) continue;
+    el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+function s(tag, attrs){
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+const str = (v, max) => String(v == null ? '' : v).slice(0, max || 200);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function icon(paths, cls){
+  const sv = s('svg', { viewBox:'0 0 24 24', 'aria-hidden':'true' });
+  if (cls) sv.setAttribute('class', cls);
+  for (const d of paths) sv.append(s('path', { d:d }));
+  return sv;
+}
+
+/* ---------- Singapore geometry (hand-simplified outline) ---------- */
+const SG = { lng0: 103.58, lat0: 1.49, k: 1400, W: 700, H: 390 };
+const P = (lng, lat) => [+((lng - SG.lng0) * SG.k).toFixed(1), +((SG.lat0 - lat) * SG.k).toFixed(1)];
+const MAIN = [[103.617,1.327],[103.612,1.300],[103.638,1.270],[103.665,1.265],[103.690,1.275],[103.718,1.298],[103.745,1.295],[103.765,1.275],[103.795,1.262],[103.823,1.264],[103.850,1.265],[103.870,1.275],[103.905,1.285],[103.935,1.305],[103.965,1.310],[104.000,1.318],[104.035,1.330],[104.025,1.350],[103.985,1.378],[103.955,1.385],[103.930,1.395],[103.915,1.410],[103.890,1.412],[103.870,1.425],[103.850,1.440],[103.830,1.455],[103.800,1.466],[103.770,1.450],[103.745,1.442],[103.715,1.445],[103.690,1.435],[103.660,1.425],[103.640,1.405],[103.625,1.380],[103.620,1.350]];
+const SENTOSA = [[103.810,1.253],[103.830,1.244],[103.855,1.250],[103.845,1.257],[103.820,1.259]];
+const UBIN = [[103.945,1.403],[104.000,1.400],[104.012,1.412],[103.960,1.420]];
+const TEKONG = [[103.995,1.405],[104.040,1.395],[104.055,1.410],[104.020,1.425]];
+const CATCH = [[103.770,1.385],[103.800,1.405],[103.830,1.395],[103.822,1.365],[103.790,1.345],[103.765,1.355]];
+const ROADS = [
+  [[103.640,1.318],[103.700,1.335],[103.760,1.340],[103.820,1.335],[103.880,1.330],[103.940,1.340],[103.990,1.358]],
+  [[103.860,1.278],[103.910,1.295],[103.960,1.315],[104.000,1.322]],
+  [[103.840,1.285],[103.845,1.330],[103.850,1.375],[103.835,1.425]],
+  [[103.640,1.285],[103.700,1.310],[103.760,1.305],[103.810,1.285],[103.850,1.272]]
+];
+const pathOf = poly => 'M' + poly.map(p => P(p[0], p[1]).join(' ')).join('L') + (poly === undefined ? '' : 'Z');
+const lineOf = poly => 'M' + poly.map(p => P(p[0], p[1]).join(' ')).join('L');
+
+const AREAS = [
+  ['Ang Mo Kio',1.3691,103.8454],['Bedok',1.3236,103.9301],['Bishan',1.3508,103.8485],['Bugis',1.3009,103.8559],
+  ['Bukit Batok',1.3490,103.7496],['Bukit Timah',1.3294,103.8021],['Changi',1.3644,103.9915],['Chinatown',1.2833,103.8443],
+  ['Choa Chu Kang',1.3840,103.7470],['City Hall / Raffles Place',1.2840,103.8515],['Clementi',1.3151,103.7650],
+  ['East Coast',1.3010,103.9120],['Geylang / Paya Lebar',1.3180,103.8926],['HarbourFront',1.2653,103.8220],
+  ['Holland Village',1.3112,103.7963],['Hougang',1.3612,103.8863],['Jurong East',1.3330,103.7436],['Jurong West',1.3404,103.7090],
+  ['Kallang',1.3114,103.8714],['Little India',1.3066,103.8518],['Marina Bay',1.2816,103.8636],['Novena',1.3203,103.8438],
+  ['Orchard',1.3048,103.8318],['Pasir Ris',1.3721,103.9474],['Punggol',1.4043,103.9021],['Queenstown',1.2942,103.8060],
+  ['Sembawang',1.4491,103.8185],['Sengkang',1.3917,103.8953],['Sentosa',1.2494,103.8303],['Serangoon',1.3554,103.8679],
+  ['Tampines',1.3496,103.9568],['Tanjong Pagar',1.2764,103.8458],['Tiong Bahru',1.2860,103.8326],['Toa Payoh',1.3343,103.8563],
+  ['Woodlands',1.4360,103.7865],['Yishun',1.4294,103.8354]
+];
+const MAJOR = new Set(['Orchard','Marina Bay','Jurong East','Woodlands','Tampines','Changi','Punggol','Sentosa','Clementi']);
+const AREAS_P = AREAS.slice().sort((a, b) => (MAJOR.has(b[0]) ? 1 : 0) - (MAJOR.has(a[0]) ? 1 : 0));
+function nearestArea(lat, lng){
+  let best = AREAS[0], bd = Infinity;
+  for (const a of AREAS){
+    const d = (a[1]-lat)*(a[1]-lat) + (a[2]-lng)*(a[2]-lng);
+    if (d < bd){ bd = d; best = a; }
+  }
+  return best;
+}
+const VENUES = { cafe:'Cafe', kopitiam:'Kopitiam', coffeeshop:'Coffee shop', home:'Home-based' };
+const REGIONS = { central:'Central', north:'North', northeast:'North-East', east:'East', west:'West' };
+const AIRCON = { ac:'Air-con', nonac:'Non air-con' };
+const REGION_OF = {
+  'Ang Mo Kio':'northeast','Bedok':'east','Bishan':'central','Bugis':'central','Bukit Batok':'west','Bukit Timah':'central',
+  'Changi':'east','Chinatown':'central','Choa Chu Kang':'west','City Hall / Raffles Place':'central','Clementi':'west',
+  'East Coast':'east','Geylang / Paya Lebar':'central','HarbourFront':'central','Holland Village':'central','Hougang':'northeast',
+  'Jurong East':'west','Jurong West':'west','Kallang':'central','Little India':'central','Marina Bay':'central','Novena':'central',
+  'Orchard':'central','Pasir Ris':'east','Punggol':'northeast','Queenstown':'central','Sembawang':'north','Sengkang':'northeast',
+  'Sentosa':'central','Serangoon':'northeast','Tampines':'east','Tanjong Pagar':'central','Tiong Bahru':'central',
+  'Toa Payoh':'central','Woodlands':'north','Yishun':'north'
+};
+function regionOf(area, lat, lng){
+  if (REGION_OF[area]) return REGION_OF[area];
+  if (Number.isFinite(lat) && Number.isFinite(lng)) return REGION_OF[nearestArea(lat, lng)[0]] || '';
+  return '';
+}
+const okLoc = r => Number.isFinite(r.lat) && Number.isFinite(r.lng) && r.lat > 1.15 && r.lat < 1.50 && r.lng > 103.55 && r.lng < 104.10;
+
+/* ---------- map component ---------- */
+function AtlasMap(svg, opts){
+  opts = opts || {};
+  let W = 0, H = 0, z = 1, cx = 350, cy = 195, pins = [], sel = null, draft = null, raf = 0, yOffPending = 0;
+  const gBase = s('g', {});
+  const gLab = s('g', {'pointer-events':'none'});
+  const gPins = s('g', {});
+  const gDraft = s('g', {'pointer-events':'none'});
+  svg.append(gBase, gLab, gPins, gDraft);
+
+  (function buildBase(){
+    gBase.append(s('rect', {x:-4000, y:-4000, width:8000, height:8000, class:'sea'}));
+    const grid = s('g', {class:'grid'});
+    for (let lng = 103.55; lng < 104.12; lng += 0.05){
+      const x = P(lng, 1.3)[0]; grid.append(s('line', {x1:x, x2:x, y1:-300, y2:700}));
+    }
+    for (let lat = 1.15; lat < 1.52; lat += 0.05){
+      const y = P(103.8, lat)[1]; grid.append(s('line', {y1:y, y2:y, x1:-300, x2:1000}));
+    }
+    gBase.append(grid);
+    for (const poly of [MAIN, SENTOSA, UBIN, TEKONG]) gBase.append(s('path', {class:'land', d:pathOf(poly)}));
+    gBase.append(s('path', {class:'green', d:pathOf(CATCH)}));
+    for (const r of ROADS) gBase.append(s('path', {class:'road', d:lineOf(r)}));
+    const t1 = s('text', {x:300, y:376, class:'water'}); t1.textContent = 'Singapore Strait'; gBase.append(t1);
+    const t2 = s('text', {x:290, y:16, class:'water'}); t2.textContent = 'Johor, Malaysia'; gBase.append(t2);
+    const t3 = s('text', {x:287, y:P(103.795,1.372)[1], class:'reserve'}); t3.textContent = 'CENTRAL CATCHMENT'; gBase.append(t3);
+  })();
+
+  const scale = () => Math.min(W / SG.W, H / SG.H) * z;
+  const toUnits = (px, py) => { const sc = scale(); return { x: cx + (px - W/2)/sc, y: cy + (py - H/2)/sc }; };
+  const clampCenter = () => { cx = clampN(cx, 0, SG.W); cy = clampN(cy, 0, SG.H); };
+
+  function applyView(){
+    if (!W || !H) return;
+    const sc = scale(), vw = W/sc, vh = H/sc;
+    svg.setAttribute('viewBox', (cx - vw/2).toFixed(2) + ' ' + (cy - vh/2).toFixed(2) + ' ' + vw.toFixed(2) + ' ' + vh.toFixed(2));
+    if (opts.onView) opts.onView(sc, z);
+  }
+  function queueOverlay(){ if (!raf) raf = requestAnimationFrame(overlay); }
+
+  function overlay(){
+    raf = 0;
+    if (!W || !H) return;
+    const sc = scale(), k = 1 / sc;
+    const vx = cx - W/(2*sc), vy = cy - H/(2*sc);
+    const toPx = (x, y) => [(x - vx) * sc, (y - vy) * sc];
+    gLab.replaceChildren(); gPins.replaceChildren(); gDraft.replaceChildren();
+    const placed = [];
+    const hit = r => placed.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+
+    /* reserve every pin dot first, then place tags (selected first) */
+    const info = new Map();
+    for (const p of pins){
+      const xy = P(p.lng, p.lat), px = toPx(xy[0], xy[1]), r = p.id === sel ? 11 : 8;
+      info.set(p.id, { xy:xy, px:px, r:r });
+      placed.push([px[0]-r-2, px[1]-r-2, px[0]+r+2, px[1]+r+2]);
+    }
+    const order = pins.slice().sort((a, b) => (b.id === sel) - (a.id === sel));
+    for (const p of order){
+      const f = info.get(p.id), text = (p.tag || '').toUpperCase().slice(0, 22);
+      f.tag = null;
+      if (!text) continue;
+      const w = text.length * 6.6 + 16, ht = 18, r = f.r, sx = f.px[0], sy = f.px[1];
+      const cands = [
+        [r+3, -ht/2], [-(r+3+w), -ht/2], [-w/2, -(r+4+ht)], [-w/2, r+4]
+      ];
+      let pick = null;
+      for (const c of cands){
+        const rect = [sx+c[0], sy+c[1], sx+c[0]+w, sy+c[1]+ht];
+        if (!hit(rect)){ pick = { dx:c[0], dy:c[1], rect:rect }; break; }
+      }
+      if (!pick && p.id === sel) pick = { dx:r+3, dy:-ht/2, rect:[sx+r+3, sy-ht/2, sx+r+3+w, sy+ht/2] };
+      if (pick){ placed.push(pick.rect); f.tag = { text:text, w:w, ht:ht, dx:pick.dx, dy:pick.dy }; }
+    }
+
+    /* area names, only where there is room */
+    const showAll = z >= 1.6;
+    for (const a of AREAS_P){
+      if (!showAll && !MAJOR.has(a[0])) continue;
+      const xy = P(a[2], a[1]), px = toPx(xy[0], xy[1]);
+      const w = a[0].length * 5.6 + 6;
+      const rect = [px[0]+2, px[1]-8, px[0]+6+w, px[1]+8];
+      if (px[0] < -20 || px[1] < -20 || px[0] > W + 20 || px[1] > H + 20 || hit(rect)) continue;
+      placed.push(rect);
+      gLab.append(s('circle', {cx:xy[0], cy:xy[1], r:(2*k).toFixed(3), class:'labdot'}));
+      const t = s('text', {x:(xy[0] + 4*k).toFixed(2), y:(xy[1] + 3.4*k).toFixed(2), 'font-size':(10*k).toFixed(3), 'stroke-width':(3*k).toFixed(3), class:'lab'});
+      t.textContent = a[0];
+      gLab.append(t);
+    }
+
+    /* pins, selected on top */
+    const sorted = pins.slice().sort((a, b) => (a.id === sel) - (b.id === sel));
+    for (const p of sorted){
+      const f = info.get(p.id), isSel = p.id === sel;
+      const g = s('g', {class:'pin', transform:'translate(' + f.xy[0] + ' ' + f.xy[1] + ') scale(' + k.toFixed(4) + ')', tabindex:'0', role:'button', 'aria-label':p.label, 'data-id':p.id});
+      if (f.tag){
+        g.append(s('rect', {class:'tagbox', x:f.tag.dx, y:f.tag.dy, width:f.tag.w, height:f.tag.ht, rx:6}));
+        const tt = s('text', {class:'tagtx', x:(f.tag.dx + f.tag.w/2).toFixed(1), y:(f.tag.dy + f.tag.ht/2 + 3.4).toFixed(1), 'text-anchor':'middle'});
+        tt.textContent = f.tag.text; g.append(tt);
+      }
+      if (isSel) g.append(s('circle', {class:'ring', r:f.r + 4}));
+      g.append(s('circle', {class:'db s-' + p.sweet, r:f.r}));
+      const nt = s('text', {class:'num', x:0, y:isSel ? 4 : 3.5, 'text-anchor':'middle'}); nt.textContent = String(p.rating); g.append(nt);
+      gPins.append(g);
+    }
+    if (draft){
+      const xy = P(draft.lng, draft.lat);
+      const g = s('g', {class:'draftpin', transform:'translate(' + xy[0] + ' ' + xy[1] + ') scale(' + k.toFixed(4) + ')'});
+      g.append(s('circle', {class:'ring', r:15}), s('circle', {class:'db', r:9}));
+      gDraft.append(g);
+    }
+  }
+  function setZoomAt(nz, px, py){
+    nz = clampN(nz, 1, 10);
+    if (Math.abs(nz - z) < 1e-4 || !W) return;
+    const u = toUnits(px, py);
+    z = nz;
+    const sc = scale();
+    cx = u.x - (px - W/2)/sc; cy = u.y - (py - H/2)/sc;
+    clampCenter(); applyView(); queueOverlay();
+  }
+
+  /* gestures: drag to pan, pinch or wheel to zoom, tap for pin or pick */
+  const ptrs = new Map();
+  let down = null, pinch = null;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const local = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+
+  svg.addEventListener('pointerdown', e => {
+    ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    try { svg.setPointerCapture(e.pointerId); } catch(_){}
+    if (ptrs.size === 1) down = { x:e.clientX, y:e.clientY, target:e.target, cx:cx, cy:cy, moved:false };
+    else if (ptrs.size === 2){
+      if (down) down.moved = true;
+      const v = Array.from(ptrs.values());
+      pinch = { d: dist(v[0], v[1]) || 1, z: z };
+    }
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (ptrs.size === 2 && pinch){
+      const v = Array.from(ptrs.values()), r = svg.getBoundingClientRect();
+      setZoomAt(pinch.z * dist(v[0], v[1]) / pinch.d, (v[0].x + v[1].x)/2 - r.left, (v[0].y + v[1].y)/2 - r.top);
+      return;
+    }
+    if (ptrs.size === 1 && down){
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!down.moved && Math.hypot(dx, dy) > 5) down.moved = true;
+      if (down.moved){
+        const sc = scale();
+        cx = down.cx - dx/sc; cy = down.cy - dy/sc;
+        clampCenter(); applyView(); queueOverlay();
+      }
+    }
+  });
+  function endPtr(e){
+    if (!ptrs.delete(e.pointerId)) return;
+    if (ptrs.size === 0){
+      if (down && !down.moved && e.type === 'pointerup') tap(down.target, e);
+      down = null; pinch = null;
+    } else if (ptrs.size === 1){
+      pinch = null;
+      const p = Array.from(ptrs.values())[0];
+      down = { x:p.x, y:p.y, target:null, cx:cx, cy:cy, moved:true };
+    }
+  }
+  svg.addEventListener('pointerup', endPtr);
+  svg.addEventListener('pointercancel', endPtr);
+  svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    const l = local(e);
+    setZoomAt(z * Math.exp(-e.deltaY * 0.0015), l.x, l.y);
+  }, { passive:false });
+  svg.addEventListener('keydown', e => {
+    const pin = e.target.closest && e.target.closest('.pin');
+    if (pin && (e.key === 'Enter' || e.key === ' ')){
+      e.preventDefault();
+      if (opts.onSelect) opts.onSelect(pin.getAttribute('data-id'));
+    }
+  });
+  function tap(target, e){
+    const pin = target && target.closest ? target.closest('.pin') : null;
+    if (pin){ if (opts.onSelect) opts.onSelect(pin.getAttribute('data-id')); return; }
+    if (opts.onPick){
+      const l = local(e), u = toUnits(l.x, l.y);
+      opts.onPick(+(SG.lat0 - u.y / SG.k).toFixed(5), +(u.x / SG.k + SG.lng0).toFixed(5));
+    }
+  }
+
+  new ResizeObserver(() => {
+    const r = svg.getBoundingClientRect();
+    W = r.width; H = r.height;
+    if (yOffPending && W && H){ cy += yOffPending * H / scale(); yOffPending = 0; clampCenter(); }
+    applyView(); queueOverlay();
+  }).observe(svg);
+
+  return {
+    setPins(list, selectedId){ pins = list; sel = selectedId; queueOverlay(); },
+    setDraft(lat, lng){ draft = (lat == null) ? null : { lat:lat, lng:lng }; queueOverlay(); },
+    focusOn(lat, lng, zz, yOff){
+      const p = P(lng, lat); cx = p[0]; cy = p[1];
+      z = clampN(zz || z, 1, 10);
+      if (yOff){ if (W && H) cy += yOff * H / scale(); else yOffPending = yOff; }
+      clampCenter(); applyView(); queueOverlay();
+    },
+    zoomBy(f){ setZoomAt(z * f, W/2, H/2); },
+    reset(){ z = 1; cx = 350; cy = 195; applyView(); queueOverlay(); },
+    zoom(){ return z; }
+  };
+}
+
+/* ---------- state ---------- */
+const SWEET = { kosong:'Kosong, no sugar', siewdai:'Siew dai, less sweet', regular:'Regular sweetness', gadai:'Ga dai, extra sweet' };
+const SWEET_SHORT = { kosong:'Kosong', siewdai:'Siew dai', regular:'Regular', gadai:'Ga dai' };
+const SWEET_KEYS = ['kosong', 'siewdai', 'regular', 'gadai'];
+const state = {
+  db:null, user:null, assets:null, myId:null, canWrite:false, noDb:false, slow:false, gotDef:false,
+  reviews:[], posts:[], comments:[], likes:[],
+  loaded:{ reviews:false, posts:false, comments:false, likes:false },
+  names:{}, sel:null, revSort:'new', postSort:'new', openC:new Set(), drafts:{}, replyTo:{}, focusC:null,
+  filt:{ venue:new Set(), region:new Set(), ac:new Set(), min:0 }
+};
+
+function normReview(d){
+  const price = (d.price == null || d.price === '') ? null : Number(d.price);
+  return {
+    id:d.id, authorId:str(d.authorId, 80), drink:str(d.drink, 60), place:str(d.place, 80), area:str(d.area, 60),
+    lat:Number(d.lat), lng:Number(d.lng), venue:VENUES[d.venue] ? d.venue : '', ac:AIRCON[d.ac] ? d.ac : '',
+    region:REGIONS[d.region] ? d.region : regionOf(str(d.area, 60), Number(d.lat), Number(d.lng)), rating:clampN(Math.round(Number(d.rating) || 1), 1, 5),
+    price: Number.isFinite(price) ? price : null, sweet:SWEET[d.sweet] ? d.sweet : 'regular',
+    notes:str(d.notes, 500), createdAt:Number(d.createdAt) || 0
+  };
+}
+const normPost = d => ({
+  id:d.id, authorId:str(d.authorId, 80), title:str(d.title, 80), drink:str(d.drink, 60), body:str(d.body, 1000),
+  imageId:/^[0-9a-f]{32}$/.test(String(d.imageId || '')) ? String(d.imageId) : '', createdAt:Number(d.createdAt) || 0
+});
+const normComment = d => ({ id:d.id, postId:str(d.postId, 80), authorId:str(d.authorId, 80), text:str(d.text, 400), parentId:str(d.parentId, 80), createdAt:Number(d.createdAt) || 0 });
+
+function ago(ts){
+  if (!ts) return '';
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + 'm ago';
+  const hr = Math.floor(m / 60);
+  if (hr < 24) return hr + 'h ago';
+  const dd = Math.floor(hr / 24);
+  if (dd < 7) return dd + 'd ago';
+  return new Date(ts).toLocaleDateString('en-SG', { day:'numeric', month:'short' });
+}
+function nameOf(id){
+  const p = state.names[id];
+  const n = (p && p.name) || 'Someone';
+  return id && id === state.myId ? n + ' (you)' : n;
+}
+const BLANK = 'data:image/svg+xml,%3Csvg xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27 viewBox%3D%270 0 8 8%27%3E%3C%2Fsvg%3E';
+function avatarEl(id){
+  const p = state.names[id];
+  return h('img', { class:'avatar', alt:'', src:(p && p.avatarUrl) || BLANK });
+}
+function stars(n){
+  const w = h('span', { class:'stars', 'aria-label':n + ' out of 5' });
+  for (let i = 1; i <= 5; i++) w.append(h('span', { class:i <= n ? 'on' : 'off', 'aria-hidden':'true', text:'★' }));
+  return w;
+}
+const money = v => 'S$' + Number(v).toFixed(2);
+function tagRow(r){
+  const row = h('span', { class:'tags' });
+  if (r.venue) row.append(h('span', { class:'chip', text:VENUES[r.venue] }));
+  if (r.region) row.append(h('span', { class:'chip', text:REGIONS[r.region] }));
+  if (r.ac) row.append(h('span', { class:'chip', text:AIRCON[r.ac] }));
+  return row;
+}
+let toastT = 0;
+function flash(msg){
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500);
+}
+function humanErr(e){
+  const c = e && e.code;
+  if (c === 'quota_exceeded') return 'The shared storage is full, so this could not be saved.';
+  if (c === 'invalid_argument') return 'This page did not accept the save. You may need contributor access.';
+  if (c === 'resource_exhausted') return 'Too many saves at once. Wait a moment and try again.';
+  return 'Could not save. Check your connection and try again.';
+}
+function armDelete(btn, label, fn){
+  let armed = false, t = 0;
+  btn.addEventListener('click', () => {
+    if (!armed){
+      armed = true; btn.textContent = 'Tap again to delete'; btn.classList.add('armed');
+      t = setTimeout(() => { armed = false; btn.textContent = label; btn.classList.remove('armed'); }, 4000);
+      return;
+    }
+    clearTimeout(t); fn();
+  });
+}
+function updateBanner(){
+  let msg = '';
+  if (state.noDb) msg = 'Shared storage is not available in this view, so reviews and posts cannot load. Open this page in Claude while signed in.';
+  else if (state.slow && !state.gotDef) msg = 'Still trying to reach the shared data. What you see may be out of date.';
+  else if (!state.canWrite) msg = 'You can browse everything. Adding reviews, posts, comments and likes needs contributor access to this page.';
+  $$('.js-banner').forEach(b => { b.textContent = msg; b.hidden = !msg; });
+}
+
+/* ---------- main map ---------- */
+const mainMap = AtlasMap($('#map-main'), {
+  onSelect: id => select(id, true),
+  onView: sc => { $('#sb-bar').style.width = (63 * sc).toFixed(1) + 'px'; }
+});
+$('#z-in').addEventListener('click', () => mainMap.zoomBy(1.6));
+$('#z-out').addEventListener('click', () => mainMap.zoomBy(1 / 1.6));
+$('#z-fit').addEventListener('click', () => mainMap.reset());
+
+/* ---------- filters ---------- */
+function matchesFilters(r){
+  const f = state.filt;
+  if (f.venue.size && !f.venue.has(r.venue)) return false;
+  if (f.region.size && !f.region.has(r.region)) return false;
+  if (f.ac.size && !f.ac.has(r.ac)) return false;
+  return r.rating >= f.min;
+}
+function visibleReviews(){ return state.reviews.filter(matchesFilters); }
+function filtersActive(){ const f = state.filt; return f.venue.size > 0 || f.region.size > 0 || f.ac.size > 0 || f.min > 0; }
+const panel = $('#filters');
+function syncFilterUI(){
+  $$('.fchip[data-group]').forEach(b => b.setAttribute('aria-pressed', String(state.filt[b.dataset.group].has(b.dataset.key))));
+  $$('[data-min]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.min) === state.filt.min)));
+  $$('.js-filter .fdot').forEach(d => { d.hidden = !filtersActive(); });
+  $$('.js-reset').forEach(b => { b.hidden = !filtersActive(); });
+}
+function applyFilters(){
+  const vis = visibleReviews();
+  if (state.sel && !vis.some(r => r.id === state.sel)) state.sel = null;
+  syncFilterUI(); drawPins(); drawDetail(); drawReviewList();
+}
+function toggleFilter(group, key){
+  const set = state.filt[group];
+  if (set.has(key)) set.delete(key); else set.add(key);
+  applyFilters();
+}
+function resetFilters(){
+  state.filt.venue.clear(); state.filt.region.clear(); state.filt.ac.clear(); state.filt.min = 0;
+  applyFilters();
+}
+function chipGroup(label, group, map){
+  const row = h('div', { class:'fchips' });
+  for (const key in map){
+    row.append(h('button', { type:'button', class:'fchip', 'data-group':group, 'data-key':key, 'aria-pressed':'false', text:map[key], onclick:() => toggleFilter(group, key) }));
+  }
+  return h('div', { class:'fgroup' }, h('p', { class:'lbl', text:label }), row);
+}
+function buildFilters(box){
+  const seg = h('div', { class:'seg', role:'group', 'aria-label':'Minimum rating' });
+  for (const pair of [[0, 'Any'], [3, '3+'], [4, '4+'], [5, '5']]){
+    seg.append(h('button', { type:'button', 'data-min':String(pair[0]), 'aria-pressed':'false', text:pair[1], onclick:() => { state.filt.min = pair[0]; applyFilters(); } }));
+  }
+  box.append(
+    chipGroup('Type of place', 'venue', VENUES),
+    chipGroup('Region', 'region', REGIONS),
+    chipGroup('Air-con', 'ac', AIRCON),
+    h('div', { class:'fgroup' }, h('p', { class:'lbl', text:'Minimum rating' }), seg)
+  );
+}
+buildFilters($('#flt-body'));
+buildFilters($('#rev-filters'));
+$$('.js-reset').forEach(b => b.addEventListener('click', resetFilters));
+function setPanel(open){
+  panel.hidden = !open;
+  $$('.js-filter').forEach(b => b.setAttribute('aria-expanded', String(open)));
+}
+$$('.js-filter').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setPanel(panel.hidden); }));
+document.addEventListener('click', e => { if (!panel.hidden && !panel.contains(e.target)) setPanel(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setPanel(false); });
+
+/* ---------- map view drawing ---------- */
+function select(id, focus){
+  state.sel = id;
+  drawPins(); drawDetail(); drawReviewList();
+  if (focus){
+    const r = state.reviews.find(x => x.id === id);
+    if (r && okLoc(r)) mainMap.focusOn(r.lat, r.lng, Math.max(mainMap.zoom(), 2.4), 0.2);
+  }
+}
+function drawPins(){
+  const pins = visibleReviews().filter(okLoc).map(r => ({
+    id:r.id, lat:r.lat, lng:r.lng, rating:r.rating, sweet:r.venue || 'regular', tag:r.drink,
+    label:r.drink + ' at ' + r.place + ', ' + r.rating + ' out of 5'
+  }));
+  mainMap.setPins(pins, state.sel);
+}
+function drawDetail(){
+  const sheet = $('#sheet'), tip = $('#tip'), shell = $('#shell');
+  sheet.replaceChildren();
+  const vis = visibleReviews();
+  const r = vis.find(x => x.id === state.sel);
+  if (!state.loaded.reviews){ sheet.hidden = true; tip.hidden = false; tip.textContent = 'Loading reviews'; shell.classList.remove('sheet-open'); return; }
+  if (!state.reviews.length){
+    sheet.hidden = false; tip.hidden = true;
+    sheet.append(h('p', { class:'empty' }, 'No reviews yet. The map fills up as people add their iced teas. ', h('a', { href:'#add' }, 'Add the first one'), '.'));
+    shell.classList.add('sheet-open'); return;
+  }
+  if (!r){
+    sheet.hidden = true; tip.hidden = false;
+    tip.textContent = vis.length ? 'Tap a pin to read the review' : 'No reviews match these filters';
+    shell.classList.remove('sheet-open'); return;
+  }
+  tip.hidden = true; sheet.hidden = false; shell.classList.add('sheet-open');
+  const chips = h('div', { class:'chips' }, stars(r.rating));
+  if (r.price != null) chips.append(h('span', { class:'chip', text:money(r.price) }));
+  if (r.venue) chips.append(h('span', { class:'chip', text:VENUES[r.venue] }));
+  if (r.region) chips.append(h('span', { class:'chip', text:REGIONS[r.region] }));
+  if (r.ac) chips.append(h('span', { class:'chip', text:AIRCON[r.ac] }));
+  const close = h('button', { type:'button', class:'x', 'aria-label':'Close review', onclick:() => { state.sel = null; drawPins(); drawDetail(); drawReviewList(); } });
+  const xs = s('svg', { viewBox:'0 0 24 24', 'aria-hidden':'true' }); xs.append(s('path', { d:'M6 6l12 12M18 6 6 18' })); close.append(xs);
+  sheet.append(
+    h('div', { class:'grab', 'aria-hidden':'true' }), close,
+    h('div', { class:'sh-top' }, h('span', { class:'sdot s-' + (r.venue || 'regular') }), h('h2', { class:'sh-title', text:r.drink })),
+    h('p', { class:'sh-sub', text:r.place + (r.area ? ' · ' + r.area : '') }),
+    chips,
+    h('div', { class:'bubble-row' }, avatarEl(r.authorId),
+      h('div', { class:'bubble' }, h('p', { class:'bq', text:r.notes || 'No notes added.' }), h('span', { class:'bwho', text:nameOf(r.authorId) + ' · ' + ago(r.createdAt) })))
+  );
+  if (state.myId && r.authorId === state.myId){
+    const del = h('button', { type:'button', class:'linkbtn', text:'Delete review' });
+    armDelete(del, 'Delete review', async () => {
+      try { await state.db.doc('reviews/' + r.id).delete(); state.sel = null; flash('Review deleted'); } catch(e){ flash(humanErr(e)); }
+    });
+    sheet.append(del);
+  }
+}
+function drawReviewList(){
+  const ul = $('#review-list');
+  ul.replaceChildren();
+  const vis = visibleReviews();
+  $('#rev-count').textContent = state.loaded.reviews ? (vis.length + (vis.length === 1 ? ' review' : ' reviews') + (filtersActive() ? ' match your filters' : ' so far')) : '';
+  if (!state.loaded.reviews){ ul.append(h('li', {}, h('div', { class:'placeholder', text:'Loading reviews' }))); return; }
+  if (!state.reviews.length){
+    ul.append(h('li', {}, h('div', { class:'placeholder' }, 'Nothing here yet. ', h('a', { href:'#add' }, 'Review your first iced tea'), '.')));
+    return;
+  }
+  if (!vis.length){ ul.append(h('li', {}, h('div', { class:'placeholder', text:'No reviews match these filters. Try resetting them.' }))); return; }
+  const list = vis.slice();
+  if (state.revSort === 'top') list.sort((a, b) => b.rating - a.rating || b.createdAt - a.createdAt);
+  else list.sort((a, b) => b.createdAt - a.createdAt);
+  for (const r of list){
+    const btn = h('button', { type:'button', class:'rev-btn', onclick:() => {
+      state.sel = r.id; pendingFocus = true; location.hash = 'map'; scheduleRender();
+    } },
+      h('span', { class:'l1' }, h('span', { class:'t' }, h('span', { class:'sdot s-' + (r.venue || 'regular') }), r.drink), stars(r.rating)),
+      h('span', { class:'l2', text:r.place + (r.area ? ' · ' + r.area : '') + (r.price != null ? ' · ' + money(r.price) : '') }),
+      tagRow(r),
+      h('span', { class:'l3', text:nameOf(r.authorId) + ' · ' + ago(r.createdAt) })
+    );
+    ul.append(h('li', {}, btn));
+  }
+}
+$('#sort-rev').addEventListener('change', e => { state.revSort = e.target.value; drawReviewList(); });
+
+/* ---------- add review ---------- */
+let rating = 0, draft = null, pendingFocus = false;
+const fArea = $('#f-area');
+for (const a of AREAS) fArea.append(h('option', { value:a[0], text:a[0] }));
+const pickMap = AtlasMap($('#map-pick'), {
+  onPick: (lat, lng) => {
+    if (lat < 1.15 || lat > 1.50 || lng < 103.55 || lng > 104.10) return;
+    const near = nearestArea(lat, lng);
+    fArea.value = '';
+    setDraft(lat, lng, near[0], true);
+  }
+});
+$('#pz-in').addEventListener('click', () => pickMap.zoomBy(1.6));
+$('#pz-out').addEventListener('click', () => pickMap.zoomBy(1 / 1.6));
+function setDraft(lat, lng, area, custom){
+  draft = { lat:lat, lng:lng, area:area };
+  pickMap.setDraft(lat, lng);
+  $('#pick-out').textContent = (custom ? 'Custom pin near ' : 'Pin in ') + area + ' (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + ')';
+}
+fArea.addEventListener('change', () => {
+  const a = AREAS.find(x => x[0] === fArea.value);
+  if (!a) return;
+  const jit = () => (Math.random() - 0.5) * 0.004;
+  const lat = +(a[1] + jit()).toFixed(5), lng = +(a[2] + jit()).toFixed(5);
+  setDraft(lat, lng, a[0], false);
+  pickMap.focusOn(lat, lng, 2.6);
+});
+const rt = $('#rt'), rtOut = h('output', { text:'Tap a star' });
+for (let i = 1; i <= 5; i++){
+  rt.append(h('button', { type:'button', 'aria-label':i + (i === 1 ? ' star' : ' stars'), 'aria-pressed':'false', 'data-n':String(i), text:'★', onclick:() => setRating(i) }));
+}
+rt.append(rtOut);
+function setRating(n){
+  rating = n;
+  $$('#rt button').forEach(b => {
+    const on = Number(b.dataset.n) <= n;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(Number(b.dataset.n) === n));
+  });
+  rtOut.textContent = n ? n + ' out of 5' : 'Tap a star';
+}
+let acVal = '';
+function setAc(v){
+  acVal = v;
+  $$('#f-ac button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ac === v)));
+}
+$$('#f-ac button').forEach(b => b.addEventListener('click', () => setAc(acVal === b.dataset.ac ? '' : b.dataset.ac)));
+$('#rev-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#form-err'); err.textContent = '';
+  if (!state.db){ err.textContent = 'Shared storage is not available in this view.'; return; }
+  if (!state.canWrite){ err.textContent = 'You need contributor access to add a review.'; return; }
+  const drink = $('#f-drink').value.trim(), place = $('#f-place').value.trim();
+  if (!drink){ err.textContent = 'Add the name of the drink.'; $('#f-drink').focus(); return; }
+  if (!place){ err.textContent = 'Add where you had it.'; $('#f-place').focus(); return; }
+  if (!rating){ err.textContent = 'Give it a star rating.'; return; }
+  if (!$('#f-venue').value){ err.textContent = 'Pick the type of place.'; $('#f-venue').focus(); return; }
+  if (!acVal){ err.textContent = 'Say if the place is air-con or not.'; return; }
+  if (!draft){ err.textContent = 'Choose an area or tap the map to place the pin.'; return; }
+  const priceRaw = $('#f-price').value.trim();
+  const price = priceRaw === '' ? null : clampN(Number(priceRaw) || 0, 0, 99);
+  const btn = $('#f-submit'); btn.disabled = true;
+  try {
+    const ref = await state.db.collection('reviews').add({
+      authorId:state.myId, drink:drink, place:place, area:draft.area, lat:draft.lat, lng:draft.lng, rating:rating,
+      price:price, venue:$('#f-venue').value, ac:acVal, region:regionOf(draft.area, draft.lat, draft.lng), notes:$('#f-notes').value.trim().slice(0, 500), createdAt:Date.now()
+    });
+    $('#rev-form').reset(); setRating(0); setAc('');
+    draft = null; pickMap.setDraft(null); $('#pick-out').textContent = 'No location chosen yet.';
+    state.sel = ref.id; pendingFocus = true;
+    flash('Review posted');
+    location.hash = 'map';
+  } catch(ex){ err.textContent = humanErr(ex); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- community: photo, posts, likes, comments ---------- */
+let photoBlob = null, photoUrl = '';
+async function shrinkImage(file){
+  let src = null, w = 0, ht = 0;
+  if (window.createImageBitmap){
+    try { src = await createImageBitmap(file); w = src.width; ht = src.height; } catch(_){ src = null; }
+  }
+  if (!src){
+    src = await new Promise((res, rej) => {
+      const u = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { URL.revokeObjectURL(u); res(im); };
+      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); };
+      im.src = u;
+    });
+    w = src.naturalWidth; ht = src.naturalHeight;
+  }
+  if (!w || !ht) throw new Error('empty');
+  const sc = Math.min(1, 1280 / Math.max(w, ht));
+  const cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(ht * sc));
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(src, 0, 0, cw, ch);
+  if (src.close) src.close();
+  return await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', 0.82));
+}
+function setPhoto(blob){
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoBlob = blob; photoUrl = blob ? URL.createObjectURL(blob) : '';
+  $('#p-preview').hidden = !blob;
+  if (blob) $('#p-prev-img').src = photoUrl; else $('#p-prev-img').removeAttribute('src');
+  $('#p-photo-btn span').textContent = blob ? 'Change photo' : 'Drop it!';
+}
+$('#p-photo-btn').addEventListener('click', () => $('#p-file').click());
+$('#p-remove').addEventListener('click', () => setPhoto(null));
+$('#p-file').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const err = $('#post-err'); err.textContent = '';
+  if (!/^image\//.test(f.type)){ err.textContent = 'Choose an image file.'; return; }
+  try { setPhoto(await shrinkImage(f)); } catch(_){ err.textContent = 'That photo could not be read. Try a JPG or PNG.'; }
+});
+
+$('#post-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#post-err'); err.textContent = '';
+  if (!state.db){ err.textContent = 'Shared storage is not available in this view.'; return; }
+  if (!state.canWrite){ err.textContent = 'You need contributor access to post.'; return; }
+  const body = $('#p-body').value.trim();
+  if (!body){ err.textContent = 'Type your question first.'; $('#p-body').focus(); return; }
+  const btn = $('#p-submit'); btn.disabled = true; btn.textContent = 'Posting';
+  let imageId = '';
+  try {
+    if (photoBlob){
+      if (!state.assets){ err.textContent = 'Photos are not available in this view. Remove the photo to post.'; return; }
+      try { imageId = (await state.assets.upload(photoBlob, { type:'image/jpeg' })).id; }
+      catch(ex){
+        err.textContent = ex && ex.code === 'too_large' ? 'That photo is too large.' : ex && ex.code === 'quota_or_state' ? 'Photo storage is full.' : 'The photo could not be uploaded. Try again.';
+        return;
+      }
+    }
+    try {
+      await state.db.collection('posts').add({ authorId:state.myId, body:body, imageId:imageId, createdAt:Date.now() });
+      $('#post-form').reset(); setPhoto(null); flash('Posted');
+    } catch(ex){
+      err.textContent = humanErr(ex);
+      if (imageId && state.assets){ try { await state.assets.delete(imageId); } catch(_){} }
+    }
+  } finally { btn.disabled = false; btn.textContent = 'Post'; }
+});
+$$('#post-sort button').forEach(b => b.addEventListener('click', () => {
+  state.postSort = b.dataset.sort;
+  $$('#post-sort button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  drawPosts();
+}));
+
+let likeChain = Promise.resolve();
+function toggleLike(pid){
+  if (!state.db || !state.myId || !state.canWrite) return;
+  likeChain = likeChain.then(async () => {
+    const mine = state.likes.find(l => l.id === state.myId);
+    const cur = {}; if (mine) for (const k in mine.posts) if (mine.posts[k]) cur[k] = true;
+    if (cur[pid]) delete cur[pid]; else cur[pid] = true;
+    try { await state.db.doc('likes/' + state.myId).set({ posts:cur }); } catch(e){ flash(humanErr(e)); }
+  });
+}
+const ICON_HEART = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
+const ICON_BUBBLE = 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z';
+
+function drawPosts(){
+  const box = $('#post-list');
+  const act = document.activeElement;
+  const keep = act && act.dataset && act.dataset.cpost ? { id:act.dataset.cpost, pos:act.selectionStart } : null;
+  box.replaceChildren();
+  if (!state.loaded.posts){ box.append(h('div', { class:'placeholder', text:'Loading questions' })); return; }
+  if (!state.posts.length){
+    box.append(h('div', { class:'placeholder', text:'No questions yet. Ask the first one.' }));
+    return;
+  }
+  const likeCount = {}, mine = {};
+  for (const l of state.likes) for (const k in l.posts){ if (l.posts[k]){ likeCount[k] = (likeCount[k] || 0) + 1; if (l.id === state.myId) mine[k] = true; } }
+  const cBy = {};
+  for (const c of state.comments) (cBy[c.postId] = cBy[c.postId] || []).push(c);
+  let list = state.posts.slice();
+  if (state.postSort === 'likes') list = list.filter(p => (likeCount[p.id] || 0) > 0);
+  if (state.postSort === 'likes') list.sort((a, b) => (likeCount[b.id] || 0) - (likeCount[a.id] || 0) || b.createdAt - a.createdAt);
+  else list.sort((a, b) => b.createdAt - a.createdAt);
+
+  if (!list.length){
+    box.append(h('div', { class:'placeholder', text:'No liked questions yet. Give one a like!' }));
+    return;
+  }
+  for (const p of list){
+    const cs = (cBy[p.id] || []).sort((a, b) => a.createdAt - b.createdAt);
+    const open = state.openC.has(p.id);
+    const likeBtn = h('button', { type:'button', class:'act', 'aria-pressed':String(!!mine[p.id]), 'aria-label':'Like this question', disabled:!state.canWrite, onclick:() => toggleLike(p.id) }, icon([ICON_HEART], 'heart'), h('span', { text:String(likeCount[p.id] || 0) }));
+    const cmBtn = h('button', { type:'button', class:'act', 'aria-expanded':String(open), onclick:() => { if (state.openC.has(p.id)) state.openC.delete(p.id); else state.openC.add(p.id); drawPosts(); } }, icon([ICON_BUBBLE]), h('span', { text:String(cs.length) }), h('span', { class:'sr', text:cs.length === 1 ? 'comment' : 'comments' }));
+    const head = h('div', { class:'ph' }, avatarEl(p.authorId), h('div', { class:'meta' }, h('span', { class:'nm', text:nameOf(p.authorId) }), h('span', { class:'tm', text:ago(p.createdAt) })));
+    const art = h('article', { class:'card post' }, head);
+    if (p.title) art.append(h('h3', { text:p.title }));
+    if (p.drink) art.append(h('span', { class:'chip drink', text:p.drink }));
+    art.append(h('p', { class:p.title ? 'pb' : 'pb ask', text:p.body }));
+    if (p.imageId){
+      const img = h('img', { class:'pimg', src:'/_blob/' + p.imageId, alt:'Photo attached to a question', loading:'lazy' });
+      img.addEventListener('error', () => { img.replaceWith(h('div', { class:'imgfail', text:'This photo is not available to you.' })); });
+      art.append(img);
+    }
+    art.append(h('div', { class:'pf' }, likeBtn, cmBtn));
+    if (state.myId && p.authorId === state.myId){
+      const del = h('button', { type:'button', class:'linkbtn', text:'Delete post' });
+      armDelete(del, 'Delete post', async () => {
+        try {
+          for (const c of (cBy[p.id] || [])) await state.db.doc('comments/' + c.id).delete();
+          await state.db.doc('posts/' + p.id).delete();
+          if (p.imageId && state.assets){ try { await state.assets.delete(p.imageId); } catch(_){} }
+          flash('Post deleted');
+        } catch(e){ flash(humanErr(e)); }
+      });
+      head.append(h('span', { style:'margin-left:auto' }, del));
+    }
+    if (open){
+      const wrap = h('div', { class:'comments' });
+      const ids = new Set(cs.map(c => c.id));
+      const tops = cs.filter(c => !c.parentId || !ids.has(c.parentId));
+      const kids = {};
+      for (const c of cs) if (c.parentId && ids.has(c.parentId)) (kids[c.parentId] = kids[c.parentId] || []).push(c);
+      let rt = state.replyTo[p.id];
+      if (rt && !ids.has(rt.targetId)){ delete state.replyTo[p.id]; rt = null; }
+      const row = (c, rootId) => {
+        const body = h('div', { class:'cb' }, h('div', {}, h('b', { text:nameOf(c.authorId) }), h('time', { text:ago(c.createdAt) })), h('p', { text:c.text }));
+        const tools = h('div', { class:'ctools' });
+        if (state.canWrite){
+          tools.append(h('button', { type:'button', class:'linkbtn', text:'Reply', onclick:() => {
+            state.replyTo[p.id] = { targetId:c.id, rootId:rootId, name:nameOf(c.authorId).replace(/ \(you\)$/, ''), isReply:rootId !== c.id };
+            state.focusC = p.id; drawPosts();
+          } }));
+        }
+        if (state.myId && c.authorId === state.myId){
+          const d = h('button', { type:'button', class:'linkbtn', text:'Delete' });
+          armDelete(d, 'Delete', async () => { try { await state.db.doc('comments/' + c.id).delete(); } catch(e){ flash(humanErr(e)); } });
+          tools.append(d);
+        }
+        if (tools.childNodes.length) body.append(tools);
+        return h('div', { class:'cm' }, avatarEl(c.authorId), body);
+      };
+      if (!cs.length) wrap.append(h('p', { class:'sub', text:'No comments yet.' }));
+      for (const c of tops){
+        wrap.append(row(c, c.id));
+        const rs = kids[c.id];
+        if (rs) wrap.append(h('div', { class:'replies' }, rs.map(r => row(r, c.id))));
+      }
+      const inp = h('input', { type:'text', id:'c-' + p.id, maxlength:'400', autocomplete:'off', placeholder:state.canWrite ? (rt ? 'Write a reply' : 'Add a comment') : 'Contributor access needed to comment', 'data-cpost':p.id, 'aria-label':rt ? 'Reply to ' + rt.name : 'Comment on this question', disabled:!state.canWrite });
+      inp.value = state.drafts[p.id] || '';
+      inp.addEventListener('input', () => { state.drafts[p.id] = inp.value; });
+      const form = h('form', { class:'cform' }, inp, h('button', { class:'btn', type:'submit', disabled:!state.canWrite, text:rt ? 'Reply' : 'Send' }));
+      form.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const text = inp.value.trim();
+        if (!text || !state.db || !state.canWrite) return;
+        const cur = state.replyTo[p.id];
+        const doc = { postId:p.id, authorId:state.myId, text:((cur && cur.isReply ? '@' + cur.name + ' ' : '') + text).slice(0, 400), createdAt:Date.now() };
+        if (cur) doc.parentId = cur.rootId;
+        try {
+          await state.db.collection('comments').add(doc);
+          state.drafts[p.id] = ''; inp.value = ''; delete state.replyTo[p.id];
+          drawPosts();
+        } catch(ex){ flash(humanErr(ex)); }
+      });
+      if (rt) wrap.append(h('div', { class:'reply-chip' }, h('span', { text:'Replying to ' + rt.name }), h('button', { type:'button', class:'linkbtn', text:'Cancel', onclick:() => { delete state.replyTo[p.id]; drawPosts(); } })));
+      wrap.append(form);
+      art.append(wrap);
+    }
+    box.append(art);
+  }
+  if (keep){
+    const el = box.querySelector('input[data-cpost="' + CSS.escape(keep.id) + '"]');
+    if (el){ el.focus(); try { el.setSelectionRange(keep.pos, keep.pos); } catch(_){} }
+  }
+  if (state.focusC){
+    const fe = box.querySelector('input[data-cpost="' + CSS.escape(state.focusC) + '"]');
+    state.focusC = null;
+    if (fe) fe.focus();
+  }
+}
+
+function drawStats(){
+  const ready = state.loaded.reviews && state.loaded.posts;
+  $('#sub').textContent = 'Singapore' + (ready ? ' · ' + state.reviews.length + (state.reviews.length === 1 ? ' review' : ' reviews') : '');
+}
+
+/* ---------- render pipeline ---------- */
+let renderTok = 0, rafR = 0;
+async function renderAll(){
+  const tok = ++renderTok;
+  const ids = new Set();
+  for (const x of state.reviews.concat(state.posts, state.comments)) if (x.authorId) ids.add(x.authorId);
+  if (state.myId) ids.add(state.myId);
+  if (state.user && ids.size){
+    try { state.names = await state.user.profiles(Array.from(ids)); } catch(_){}
+  }
+  if (tok !== renderTok) return;
+  applyFilters(); drawPosts(); drawStats(); updateBanner();
+  if (pendingFocus){
+    const r = state.reviews.find(x => x.id === state.sel);
+    if (r && okLoc(r)){ pendingFocus = false; mainMap.focusOn(r.lat, r.lng, Math.max(mainMap.zoom(), 2.4), 0.2); }
+  }
+}
+function scheduleRender(){
+  if (rafR) return;
+  rafR = requestAnimationFrame(() => { rafR = 0; renderAll(); });
+}
+
+/* ---------- routing ---------- */
+const VIEWS = ['map', 'reviews', 'community', 'add'];
+function route(){
+  const v = (location.hash || '').slice(1);
+  const name = VIEWS.indexOf(v) >= 0 ? v : 'map';
+  setPanel(false);
+  $$('[data-view]').forEach(sec => { sec.hidden = sec.dataset.view !== name; });
+  $$('[data-tab]').forEach(a => {
+    if (a.dataset.tab === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  $('#toast').style.bottom = '';
+  if (name === 'map') scheduleRender();
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- boot ---------- */
+async function boot(){
+  route(); setRating(0); syncFilterUI();
+  drawDetail(); drawReviewList(); drawPosts();
+  for (let i = 0; i < 30 && !(window.claude && window.claude.use); i++) await sleep(100);
+  const c = window.claude;
+  let db = null, user = null, assets = null;
+  if (c && c.use){
+    try { db = await c.use('db'); } catch(_){}
+    try { user = await c.use('user'); } catch(_){}
+    try { assets = await c.use('assets'); } catch(_){}
+  }
+  if (!db){
+    state.noDb = true;
+    for (const k in state.loaded) state.loaded[k] = true;
+    renderAll(); return;
+  }
+  state.db = db; state.user = user; state.assets = assets;
+  $('#photo-field').hidden = !assets;
+  if (user){
+    try { state.myId = await user.id(); } catch(_){}
+    let cw = null;
+    try { cw = await user.can('data.write'); } catch(_){}
+    state.canWrite = !!state.myId && cw !== false;
+  }
+  updateBanner();
+  const timer = setTimeout(() => { state.slow = true; updateBanner(); }, 10000);
+  const onDef = () => { state.gotDef = true; clearTimeout(timer); updateBanner(); };
+  const sub = (coll, key, norm) => db.collection(coll).onSnapshot(snap => {
+    state[key] = snap.docs.map(d => norm(Object.assign({ id:d.id }, d.data())));
+    state.loaded[key] = true;
+    if (!snap.metadata.fromCache) onDef();
+    scheduleRender();
+  }, err => {
+    state.loaded[key] = true; onDef();
+    if (err && err.code === 'revoked') state.noDb = true;
+    scheduleRender();
+  });
+  sub('reviews', 'reviews', normReview);
+  sub('posts', 'posts', normPost);
+  sub('comments', 'comments', normComment);
+  sub('likes', 'likes', d => {
+    const raw = d.posts && typeof d.posts === 'object' ? d.posts : {};
+    const posts = {}; for (const k in raw) if (raw[k] === true) posts[k] = true;
+    return { id:d.id, posts:posts };
+  });
+}
+boot();
+})();
+</script>
+
+</body></html>
