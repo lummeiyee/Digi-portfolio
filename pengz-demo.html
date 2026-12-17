@@ -905,7 +905,7 @@ function armDelete(btn, label, fn){
 }
 function updateBanner(){
   let msg = '';
-  if (state.demo) msg = 'SAMPLE DATA FOR DEMONSTRATION ONLY. These reviews are invented to show the layout and are not from real users.';
+  if (state.demo) msg = 'SAMPLE DATA FOR DEMONSTRATION ONLY. These reviews and posts are invented to show the layout and are not from real users.';
   else if (state.noDb) msg = 'Shared storage is not available in this view, so reviews and posts cannot load. Open this page in Claude while signed in.';
   else if (state.slow && !state.gotDef) msg = 'Still trying to reach the shared data. What you see may be out of date.';
   else if (!state.canWrite) msg = 'You can browse everything. Adding reviews, posts, comments and likes needs contributor access to this page.';
@@ -1400,6 +1400,18 @@ async function boot(){
 ];
   state.names = { 'sample-a':{name:'Sample reviewer A'}, 'sample-b':{name:'Sample reviewer B'}, 'sample-c':{name:'Sample reviewer C'}, 'sample-d':{name:'Sample reviewer D'} };
   state.reviews = SAMPLE_REVIEWS.map(normReview);
+  const SAMPLE_POSTS = [
+    {id:'p1', authorId:'sample-b', title:'[Sample] Kosong or siew dai for a first-timer?', drink:'Teh', body:'[Sample] New to ordering teh in Singapore. Which sweetness should I start with?', imageId:'', createdAt:1765950000000},
+    {id:'p2', authorId:'sample-c', title:'[Sample] Late-night teh spots near the city?', drink:'Teh', body:'[Sample] Looking for somewhere open late near town for a study session. Any recommendations?', imageId:'', createdAt:1765850000000},
+    {id:'p3', authorId:'sample-d', title:'[Sample] Is teh peng worth it on a hot day?', drink:'Teh peng', body:'[Sample] Trying to decide between iced teh and something hotter. Thoughts?', imageId:'', createdAt:1765750000000}
+  ];
+  const SAMPLE_COMMENTS = [
+    {id:'c1', postId:'p1', authorId:'sample-d', text:'[Sample] Start with siew dai. Kosong can taste a bit flat if you are not used to it.', parentId:'', createdAt:1765951000000},
+    {id:'c2', postId:'p1', authorId:'sample-a', text:'[Sample] Agree, siew dai is a good middle ground.', parentId:'c1', createdAt:1765952000000},
+    {id:'c3', postId:'p2', authorId:'sample-a', text:'[Sample] Try the coffee shops near the bus interchange, they tend to stay open late.', parentId:'', createdAt:1765851000000}
+  ];
+  state.posts = SAMPLE_POSTS.map(normPost);
+  state.comments = SAMPLE_COMMENTS.map(normComment);
   for (const k in state.loaded) state.loaded[k] = true;
   state.noDb = false; state.canWrite = false; state.demo = true;
   renderAll(); return;
