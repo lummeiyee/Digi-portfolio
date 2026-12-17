@@ -905,7 +905,8 @@ function armDelete(btn, label, fn){
 }
 function updateBanner(){
   let msg = '';
-  if (state.noDb) msg = 'Shared storage is not available in this view, so reviews and posts cannot load. Open this page in Claude while signed in.';
+  if (state.demo) msg = 'SAMPLE DATA FOR DEMONSTRATION ONLY. These reviews are invented to show the layout and are not from real users.';
+  else if (state.noDb) msg = 'Shared storage is not available in this view, so reviews and posts cannot load. Open this page in Claude while signed in.';
   else if (state.slow && !state.gotDef) msg = 'Still trying to reach the shared data. What you see may be out of date.';
   else if (!state.canWrite) msg = 'You can browse everything. Adding reviews, posts, comments and likes needs contributor access to this page.';
   $$('.js-banner').forEach(b => { b.textContent = msg; b.hidden = !msg; });
@@ -1390,6 +1391,18 @@ window.addEventListener('hashchange', route);
 async function boot(){
   route(); setRating(0); syncFilterUI();
   drawDetail(); drawReviewList(); drawPosts();
+  /* DEMO COPY: sample data only, not real reviews. Storage is skipped. */
+  const SAMPLE_REVIEWS = [
+  {id:'s1', authorId:'sample-a', drink:'Teh C Siew Dai', place:'Sample Kopi Corner', area:'Bugis', lat:1.3005, lng:103.8560, venue:'cafe', ac:'ac', region:'central', rating:5, price:1.8, sweet:'siewdai', notes:'[Sample] Light and not too sweet. Good for a quick break between classes.', createdAt:1765900000000},
+  {id:'s2', authorId:'sample-b', drink:'Teh O Kosong', place:'Sample Teh Stall', area:'Ang Mo Kio', lat:1.3691, lng:103.8454, venue:'kopitiam', ac:'nonac', region:'northeast', rating:4, price:1.2, sweet:'kosong', notes:'[Sample] Strong and clean. Would order again.', createdAt:1765800000000},
+  {id:'s3', authorId:'sample-c', drink:'Teh Peng Gadai', place:'Sample Coffee Bar', area:'Bedok', lat:1.3240, lng:103.9300, venue:'coffeeshop', ac:'ac', region:'east', rating:3, price:2.5, sweet:'gadai', notes:'[Sample] Very sweet. Pairs well with kaya toast.', createdAt:1765700000000},
+  {id:'s4', authorId:'sample-d', drink:'Teh Peng Regular', place:'Sample Home Brew', area:'Bukit Batok', lat:1.3490, lng:103.7490, venue:'home', ac:'nonac', region:'west', rating:5, price:null, sweet:'regular', notes:'[Sample] Made fresh at home and worth the trip.', createdAt:1765600000000}
+];
+  state.names = { 'sample-a':{name:'Sample reviewer A'}, 'sample-b':{name:'Sample reviewer B'}, 'sample-c':{name:'Sample reviewer C'}, 'sample-d':{name:'Sample reviewer D'} };
+  state.reviews = SAMPLE_REVIEWS.map(normReview);
+  for (const k in state.loaded) state.loaded[k] = true;
+  state.noDb = false; state.canWrite = false; state.demo = true;
+  renderAll(); return;
   for (let i = 0; i < 30 && !(window.claude && window.claude.use); i++) await sleep(100);
   const c = window.claude;
   let db = null, user = null, assets = null;
